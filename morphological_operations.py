@@ -1,5 +1,6 @@
 import erode
 import dilate
+import numpy as np
 
 def morphological_operations(mask , kernel_size):
     eroded = erode.erode(mask, kernel, (1,1), iterations=1)
@@ -19,3 +20,4 @@ def morphological_operation_on_all_masks(masks, kernel, anchor = (1,1) , e_itera
     for i in range(masks.shape[0]):
         cleaned_masks[i] = morphological_operation_fast(masks[i], kernel, anchor, e_iterations, d_iterations)
     return cleaned_masks
+
