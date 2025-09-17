@@ -12,5 +12,6 @@ def compute_variance(frames: np.ndarray, mean_frame: np.ndarray) -> np.ndarray:
                 sum_sq_diff += diff * diff
             variance[h, w] = sum_sq_diff / F
 
-    return variance.astype(np.float32)  # keep as float for variance representation
+    return variance
+
 
