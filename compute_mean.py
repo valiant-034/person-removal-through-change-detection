@@ -11,5 +11,6 @@ def compute_mean(frames: np.ndarray) -> np.ndarray:
                 sum_val += float(frames[f, h, w]) 
             mean[h, w] = sum_val / F
 
-    return mean.astype(np.uint8) # convert back to uint8 for image representation
+    return mean
+
 
