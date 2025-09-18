@@ -21,6 +21,7 @@ def gradual_alpha_blending(k, t, masks):
     alpha_values = np.linspace(0.0, 1.0, n)
     for i in range(n):
         a = alpha_values[i]
-        blended_frames[i] = k[i]*(1 - a*masks[i]) + t*(a*masks[i])
+        blended_frames[i] = k[i]*(1 - a*masks[i]) + t[i]*(a*masks[i])
 
     return blended_frames.astype(np.uint8)
+
