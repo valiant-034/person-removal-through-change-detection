@@ -38,7 +38,8 @@ def changeDetection(input_folder, output_folder,start_frame = 0,end_frame=70):
     final_masks = cca.preprocess_all_masks(cleaned_mask, min_area=50)
     print("Mask refined using Connected Component Analysis.")
     # Alpha blending
-    blended_frames = ab.gradual_alpha_blending(frames,mean_frame , final_masks)
+    uint8_mean = mean_frame.astype(np.uint8)
+    blended_frames = ab.gradual_alpha_blending(frames,np.repeat(uint8_mean[None,:,:], frames.shape[0], axis=0) , final_masks)
     print("Alpha blending completed successfully.")
     # # Write output frames
     output_video_path = os.path.join(output_folder, "output_video.mp4")
@@ -65,3 +66,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
