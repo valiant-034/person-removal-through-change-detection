@@ -60,7 +60,7 @@ def save_masks_as_png(masks, output_folder):
         os.makedirs(output_folder)
 
     for i, mask in enumerate(masks):
-        img = Image.fromarray((mask * 255).astype(np.uint8), mode='L')
+        img = Image.fromarray((mask).astype(np.uint8), mode='L')
         img.save(os.path.join(output_folder, f"mask_{i:04d}.png"))
 
     print(f"[INFO] Saved {len(masks)} masks to '{output_folder}' as PNGs.")
@@ -330,13 +330,13 @@ def dilate_fast(mask, kernel, anchor, iterations=1):
     return result
 
 def morphological_operations(mask, kernel):
-    eroded = erode.erode(mask, kernel, (1,1), iterations=1)
-    cleaned = dilate.dilate(eroded, kernel, (1,1), iterations=1)
+    eroded = erode(mask, kernel, (1,1), iterations=1)
+    cleaned = dilate(eroded, kernel, (1,1), iterations=1)
     return cleaned
 
 def morphological_operation_fast(mask, kernel, anchor = (1,1), e_iterations = 1, d_iterations = 1):
-    eroded_mask = erode.erode_fast(mask, kernel, anchor, e_iterations)
-    cleaned_x = dilate.dilate_fast(eroded_mask, kernel, anchor, d_iterations)
+    eroded_mask = erode_fast(mask, kernel, anchor, e_iterations)
+    cleaned_x = dilate_fast(eroded_mask, kernel, anchor, d_iterations)
     return cleaned_x
 
 def morphological_operation_on_all_masks(masks, kernel, anchor = (1,1) , e_iterations = 1 , d_iterations = 1):
@@ -344,7 +344,6 @@ def morphological_operation_on_all_masks(masks, kernel, anchor = (1,1) , e_itera
     for i in range(masks.shape[0]):
         cleaned_masks[i] = morphological_operation_fast(masks[i], kernel, anchor, e_iterations, d_iterations)
     return cleaned_masks
-p
 
 def flood_fill(mask, visited, start_r, start_c, label, labeled_mask, neighbors):
     """Flood fill from (start_r, start_c) and return component pixels."""
@@ -441,7 +440,6 @@ def gradual_alpha_blending(k, t, masks):
     t = t.astype(np.float32)
     masks = masks.astype(np.float32)
     n,H,W = k.shape
-
     blended_frames = np.zeros((n,H,W), dtype=np.float32)
     alpha_values = np.linspace(0.0, 1.0, n)
     for i in range(n):
@@ -477,8 +475,8 @@ def main():
     frames = read_frames(args.input_folder)
 
     # Compute mean and variance
-    mean_frame = compute_mean(frames)
-    variance_frame = compute_variance(frames, mean_frame)
+    mean_frame = compute_mean(frames[:70])
+    variance_frame = compute_variance(frames[:70], mean_frame)
 
     # Compute masks
     masks = compute_masks_for_frames(frames, mean_frame, variance_frame, threshold=2.0)
@@ -489,16 +487,16 @@ def main():
 
     # Preprocess masks (CCA)
     processed_masks = preprocess_all_masks(cleaned_masks, min_area=50)
-
     # Alpha blending
-    blended_frames = gradual_alpha_blending(frames, mean_frame, processed_masks)
+    uint8_mean = mean_frame.astype(np.uint8)
+    blended_frames = gradual_alpha_blending(frames, np.repeat(uint8_mean[None,:,:], frames.shape[0], axis=0), processed_masks)
 
     # save blended frames in png format
-    save_masks_as_png(np.array(blended_frames).astype(np.uint8), args.output_folder)
+    save_masks_as_png(np.array(blended_frames), args.output_folder)
 
     # Save as video
     video_path = os.path.join(args.output_folder, f"output_video.{args.video_format}")
-    save_masks_as_video((processed_masks * 255).astype(np.uint8), video_path, fps=30)
+    save_masks_as_video(blended_frames, video_path, fps=30)
 
 if __name__ == '__main__':
     main()
