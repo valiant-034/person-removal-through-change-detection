@@ -473,32 +473,34 @@ def main():
 
     # Read frames from input folder
     frames = read_frames(args.input_folder)
-
+    print(f"Read {len(frames)} frames from '{args.input_folder}'.")
     # Compute mean and variance
     mean_frame = compute_mean(frames[:70])
     variance_frame = compute_variance(frames[:70], mean_frame)
-
+    print("Background model (mean and variance) computed.")
     # Compute masks
     masks = compute_masks_for_frames(frames, mean_frame, variance_frame, threshold=2.0)
-
     # Morphological cleaning
     kernel = create_kernel(kernel_size=3)
     cleaned_masks = morphological_operation_on_all_masks(masks, kernel, anchor=(1,1), e_iterations=1, d_iterations=3)
-
+    print("Mask for foreground object created.")
     # Preprocess masks (CCA)
     processed_masks = preprocess_all_masks(cleaned_masks, min_area=50)
+    print("Mask refined using Connected Component Analysis.")
     # Alpha blending
     uint8_mean = mean_frame.astype(np.uint8)
     blended_frames = gradual_alpha_blending(frames, np.repeat(uint8_mean[None,:,:], frames.shape[0], axis=0), processed_masks)
-
+    print("Alpha blending completed successfully.")
     # save blended frames in png format
     save_masks_as_png(np.array(blended_frames), args.output_folder)
-
+    print(f"Output frames written to '{args.output_folder}'.")
     # Save as video
     video_path = os.path.join(args.output_folder, f"output_video.{args.video_format}")
     save_masks_as_video(blended_frames, video_path, fps=30)
+    print(f"Output video written to '{video_path}'.")
 
 if __name__ == '__main__':
     main()
 
     
+
