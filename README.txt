@@ -25,6 +25,10 @@ Run the code using:
 python3 changeDetection.py     --input_folder "path/to/input_folder"     --output_folder "path/to/output_folder"     --input_ext "png"     --output_ext "png"     --video_format "mp4"
 ```
 
+'''
+I have uploaded .py file for every function seprately and a "changeDetection.py" file seprately to run on bash either download all files and run main.py or just download changeDetection.py and run this file directly.
+'''
+
 Parameters:
 - `--input_folder` → Folder containing input frames.  
 - `--output_folder` → Folder where output masks and video will be saved.  
